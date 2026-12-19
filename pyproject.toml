@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "credit-risk-scoring"
+version = "0.1.0"
+description = "Explainable credit risk scoring: WoE scorecard vs LightGBM, calibration, reason codes, fairness audit and profit-based decisioning"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "scipy>=1.10",
+    "scikit-learn>=1.4",
+    "lightgbm>=4.0",
+    "optuna>=3.4",
+    "shap>=0.44",
+    "fairlearn>=0.10",
+    "matplotlib>=3.7",
+    "joblib>=1.3",
+    "pyyaml>=6.0",
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.27",
+    "pydantic>=2.5",
+]
+
+[project.optional-dependencies]
+tracking = ["mlflow>=2.9"]
+dev = ["pytest>=7.4", "httpx>=0.26", "ruff>=0.4"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]

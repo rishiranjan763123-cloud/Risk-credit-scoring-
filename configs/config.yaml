@@ -1,0 +1,75 @@
+# Central configuration. Paths are relative to the repo root (run commands from there).
+seed: 42
+
+paths:
+  raw_dir: data/raw              # Home Credit CSVs go here
+  synthetic_dir: data/synthetic  # used by `train.py --synthetic`
+  processed_dir: data/processed
+  models_dir: models
+  reports_dir: reports
+
+data:
+  id_col: SK_ID_CURR
+  target: TARGET                 # 1 = default
+  amount_col: AMT_CREDIT         # loan amount used in the profit analysis
+  nrows: null                    # e.g. 50000 for a quick dev run
+  split:                         # fractions of the full data; train gets the remainder
+    test_size: 0.20
+    calibration_size: 0.15
+    valid_size: 0.15
+
+features:
+  use_tables: [bureau, previous_application, installments_payments]
+  # Never used as model inputs. Kept only for the fairness audit.
+  sensitive: [CODE_GENDER, NAME_FAMILY_STATUS, DAYS_BIRTH, AGE_YEARS, AGE_BAND]
+  extra_exclude: []
+
+scorecard:
+  max_bins: 8
+  min_bin_fraction: 0.05
+  monotonic: true
+  min_iv: 0.02
+  max_features: 25
+  corr_threshold: 0.80
+  C: 0.5
+  base_score: 600                # points at base_odds (good:bad)
+  base_odds: 50
+  pdo: 20                        # points to double the odds
+
+gbm:
+  n_trials: 20                   # Optuna trials; 0 = skip tuning and use params below
+  early_stopping_rounds: 100
+  params:
+    n_estimators: 3000
+    learning_rate: 0.03
+    num_leaves: 31
+    min_child_samples: 100
+    subsample: 0.8
+    subsample_freq: 1
+    colsample_bytree: 0.6
+    reg_alpha: 0.1
+    reg_lambda: 1.0
+
+calibration:
+  methods: [isotonic, platt]     # "none" is always evaluated as the baseline
+  cv_folds: 5
+
+reason_codes:
+  top_k: 4
+
+decision:
+  # breakeven = m / (m + LGD), optimal when PDs are calibrated and robust to noise.
+  # empirical = argmax of realized profit on the validation set (reported as a cross-check).
+  threshold_method: breakeven
+  threshold_grid_size: 300
+
+fairness:
+  attributes: [CODE_GENDER, AGE_BAND, NAME_FAMILY_STATUS]
+  min_group_size: 200
+  adverse_impact_min: 0.80       # four-fifths guideline
+  mitigation_attribute: CODE_GENDER
+
+mlflow:
+  enabled: false
+  tracking_uri: mlruns
+  experiment: credit-risk-scoring

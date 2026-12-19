@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+mlruns/
+
+# data and artifacts are never committed
+data/raw/*
+data/synthetic/
+data/processed/*
+models/*
+reports/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!models/.gitkeep
+!reports/.gitkeep
+!models/bundle.joblib
+!reports/results.md
+!reports/figures/
+!reports/*.csv
